@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактор карт для 2D монохромной игры</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #2d2d2d;
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            //max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #444;
+        }
+
+        h1 {
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel {
+            background: #3a3a3a;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .objects-panel {
+            flex: 1;
+            min-width: 380px;
+        }
+
+        .map-panel {
+            flex: 4;
+            min-width: 700px;
+        }
+
+        .panel-title {
+            color: #81c784;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: #ffb74d;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input, select, button {
+            padding: 8px 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #2d2d2d;
+            color: #e0e0e0;
+            margin: 5px 0;
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        button.delete {
+            background: #f44336;
+        }
+
+        button.delete:hover {
+            background: #d32f2f;
+        }
+
+        button.export {
+            background: #4caf50;
+        }
+
+        button.export:hover {
+            background: #388e3c;
+        }
+
+        button.import {
+            background: #ff9800;
+        }
+
+        button.import:hover {
+            background: #f57c00;
+        }
+
+        .objects-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            background: #2d2d2d;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .object-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #444;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .object-item:hover {
+            background: #555;
+        }
+
+        .object-item.selected {
+            background: #1565c0;
+        }
+
+        .pixel {
+            width: 1px;
+            height: 1px;
+            display: inline-block;
+            background: #000;
+        }
+
+        .pixel.on {
+            background: #81c784;
+        }
+
+        .map-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #mapContainer {
+            background: #1a1a1a;
+            border: 2px solid #555;
+            border-radius: 4px;
+            overflow: auto;
+            max-width: 100%;
+            margin-top: 10px;
+			color: #999;
+        }
+
+        .map-grid {
+            display: inline-grid;
+            gap: 0;
+            background: #fff;
+            image-rendering: pixelated;
+        }
+
+        .map-cell {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #333;
+            cursor: pointer;
+            user-select: none;
+            //background: #444;
+            position: relative;
+            //overflow: hidden;
+			font-size: 10px;
+        }
+
+        .map-cell:hover {
+            border-color: #4fc3f7;
+        }
+
+        .map-cell.empty {
+            //background: #333;
+        }
+
+        .export-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #2d2d2d;
+            border-radius: 8px;
+        }
+
+        .code-output {
+            background: #1a1a1a;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #555;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #444;
+            margin-right: 5px;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: 5px;
+        }
+
+        .tab.active {
+            background: #2196f3;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .status.success {
+            background: #2e7d32;
+            display: block;
+        }
+
+        .status.error {
+            background: #c62828;
+            display: block;
+        }
+
+        .sprite-tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #2d2d2d;
+            border-radius: 4px;
+        }
+
+        .sprite-tile {
+            background: #444;
+            border: 2px solid #555;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .sprite-tile:hover {
+            border-color: #4fc3f7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .sprite-tile.selected {
+            border-color: #2196f3;
+            background: rgba(33, 150, 243, 0.1);
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.3);
+        }
+
+        .sprite-preview {
+            display: inline-block;
+            margin: 5px auto;
+            image-rendering: pixelated;
+        }
+
+        .sprite-info {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .sprite-index {
+            font-weight: bold;
+            color: #ffb74d;
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .render-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .render-controls small {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .render-controls input {
+            width: 100%;
+            max-width: 60px;
+        }
+
+        .file-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .file-input-group input[type="file"] {
+            flex-grow: 1;
+        }
+
+        .compression-info {
+            background: rgba(33, 150, 243, 0.1);
+            border: 1px solid #2196f3;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .compression-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .compression-stat {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .compression-stat .value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .compression-stat .label {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+
+        .id-explanation {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .object-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0;
+        }
+
+        .object-sprite-preview {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            overflow: hidden;
+            image-rendering: pixelated;
+            flex-shrink: 0;
+        }
+
+        .object-info {
+            flex-grow: 1;
+        }
+
+        .map-cell-sprite {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .zoom-controls button {
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .cell-info {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1px 3px;
+            border-radius: 2px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Редактор карт для 2D монохромной игры</h1>
+            <p class="subtitle">Создавайте объекты и размещайте их на карте. Экспортируйте данные в JSON и генерируйте C++ код.</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Панель объектов -->
+            <div class="panel objects-panel">
+                <h2 class="panel-title">
+                    Редактор объектов
+                    <div style="display: flex; gap: 5px;">
+                        <button onclick="exportObjectsJSON()" class="export" style="padding: 5px 10px; font-size: 0.9em;">📥 Экспорт JSON</button>
+                        <button onclick="importObjectsJSON()" class="import" style="padding: 5px 10px; font-size: 0.9em;">📤 Импорт JSON</button>
+                    </div>
+                </h2>
+                
+                <div class="section">
+                    <h3 class="section-title">Загрузка спрайтов</h3>
+                    <div class="file-input-group">
+                        <input type="file" id="jsonFile" accept=".json">
+                        <button onclick="loadSprites()">Загрузить спрайты</button>
+                    </div>
+                    <div id="spriteInfo" class="section"></div>
+                </div>
+				
+				<div class="section">
+                    <h3 class="section-title">Список объектов (базовые)</h3>
+                    <div class="objects-list" id="objectsList"></div>
+                </div>
+				
+                <div class="section">
+                    <div class="id-explanation">
+                        <strong>Пояснение по ID объектов:</strong><br>
+                        • <span style="color:#4caf50;">Базовые объекты</span>: ID 1-99<br>
+                        • <span style="color:#2196f3;">На карте как "игровой"</span>: ID + 100 (101-199)<br>
+                        • <span style="color:#ff9800;">На карте как "статичный"</span>: ID + 200 (201-255)<br>
+                        Пример: объект ID=4 на карте может быть 4, 104 или 204
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Создание объекта</h3>
+                    <div class="controls-row">
+                        <label>Базовый ID объекта:</label>
+                        <input type="number" id="objId" min="1" max="99" value="1" style="width: 80px;">
+                    </div>
+					
+					<div class="controls-row">
+                        <label>Псевдоним:</label>
+                        <input type="text" id="objName" value="" style="width: 230px;">
+                    </div>
+                    
+                    <div class="controls-row">
+                        <label>Тип объекта:</label>
+                        <select id="objType" style="min-width: 150px;">
+                            <option value="0">fon - (0)</option>
+                        </select>
+						<button onclick="removeType()" class="delete">-</button>
+						<button onclick="addType()">+</button>
+						
+                        
+						<input type="number" id="idType" min="0" max="255" value="0">
+						<input type="text" id="nameType" value="">
+                    </div>
+                    
+                    <div class="controls-row">
+                        <label>Параметры рендеринга:</label>
+                        <div class="render-controls">
+                            <div>
+                                <small>Слой (0-3):</small>
+                                <input type="number" id="layer" min="0" max="3" value="0">
+                            </div>
+                            <div>
+                                <small>Повтор X (0-7):</small>
+                                <input type="number" id="repeatX" min="0" max="7" value="0">
+                            </div>
+                            <div>
+                                <small>Повтор Y (0-7):</small>
+                                <input type="number" id="repeatY" min="0" max="7" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="spriteSelection" class="section">
+                        <h4>Выберите спрайт:</h4>
+                        <div class="sprite-tiles" id="spritesList"></div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <button onclick="addObject()">Добавить объект</button>
+                        <button onclick="updateObject()" class="delete">Обновить объект</button>
+                        <button onclick="clearObjects()" style="background:#ff9800;">Очистить все</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Панель карты -->
+            <div class="panel map-panel">
+                <h2 class="panel-title">
+                    Редактор карты
+                    <div style="display: flex; gap: 5px;">
+                        <button onclick="exportMapJSON()" class="export" style="padding: 5px 10px; font-size: 0.9em;">📥 Экспорт JSON</button>
+                        <button onclick="importMapJSON()" class="import" style="padding: 5px 10px; font-size: 0.9em;">📤 Импорт JSON</button>
+                    </div>
+                </h2>
+                
+                <div class="section">
+                    <div class="id-explanation">
+                        <strong>Режимы размещения на карте:</strong><br>
+                        • <span style="color:#4caf50;">Обычный</span>: ID объекта (1-99)<br>
+                        • <span style="color:#2196f3;">Игровой</span>: ID + 100 (101-199)<br>
+                        • <span style="color:#ff9800;">Статичный</span>: ID + 200 (201-255)<br>
+                        <select id="placementMode" style="margin-top:5px; width:150px;">
+                            <option value="normal">Обычный (1-99)</option>
+                            <option value="game">Игровой (+100)</option>
+                            <option value="static">Статичный (+200)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="map-controls">
+                    <div class="controls-row">
+                        <label>Размер карты:</label>
+                        <input type="number" id="mapWidth" min="10" max="200" value="20" style="width: 60px;">
+                        <span>×</span>
+                        <input type="number" id="mapHeight" min="10" max="200" value="15" style="width: 60px;">
+                        <button onclick="createMap()">Создать карту</button>
+                    </div>
+                    
+                    <div class="zoom-controls">
+                        <label>Размер клеток:</label>
+                        <button onclick="changeCellSize(-2)">-</button>
+                        <span id="cellSizeDisplay">32px</span>
+                        <button onclick="changeCellSize(2)">+</button>
+                    </div>
+					
+					<div class="zoom-controls">
+                        <label>Масштаб клеток:</label>
+                        <button onclick="changeCellZoom(-1)">-</button>
+                        <span id="cellZoomDisplay">32px</span>
+                        <button onclick="changeCellZoom(1)">+</button>
+                    </div>
+                    
+                    <div class="controls-row">
+                        <label>Режим рисования:</label>
+                        <select id="drawMode">
+                            <option value="place">Размещение объектов</option>
+                            <option value="erase">Стирание</option>
+                            <option value="fill">Заливка</option>
+                            <option value="rect">Прямоугольник</option>
+                            <option value="line">Линия</option>
+                        </select>
+                    </div>
+                    
+                    <div class="controls-row">
+                        <button onclick="clearMap()" style="background:#ff9800;">Очистить карту</button>
+                    </div>
+                </div>
+
+                <div id="mapContainer">
+                    <div id="mapDisplay"></div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">Текущий объект для размещения</h3>
+                    <div id="currentObjectInfo"></div>
+                    <div id="drawInfo" style="color:#aaa; font-size:0.9em; margin-top:10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экспорт данных -->
+        <div class="export-section">
+            <h2 class="panel-title">Экспорт данных для C++ и JSON</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('objects')">Объекты (C++)</div>
+                <div class="tab" onclick="showTab('objects-json')">Объекты (JSON)</div>
+                <div class="tab" onclick="showTab('map')">Карта (C++)</div>
+                <div class="tab" onclick="showTab('map-compressed')">Карта сжатая (C++)</div>
+                <div class="tab" onclick="showTab('map-json')">Карта (JSON)</div>
+            </div>
+
+            <div id="tab-objects" class="tab-content active">
+                <button onclick="exportObjectsCpp()">Сгенерировать C++ массивы объектов</button>
+                <div class="code-output" id="objectsOutput"></div>
+            </div>
+
+            <div id="tab-objects-json" class="tab-content">
+                <button onclick="exportObjectsJSONForDownload()">Сгенерировать JSON объектов</button>
+                <div class="code-output" id="objectsJSONOutput"></div>
+            </div>
+
+            <div id="tab-map" class="tab-content">
+                <div class="controls-row">
+                    <label>Имя массива карты: </label>
+                    <input type="text" id="mapName" value="objectMapLevel1">
+                    <button onclick="exportMapCpp()">Сгенерировать C++ массив карты</button>
+                </div>
+                <div class="code-output" id="mapOutput"></div>
+            </div>
+
+            <div id="tab-map-compressed" class="tab-content">
+                <div class="controls-row">
+                    <label>Имя массива карты: </label>
+                    <input type="text" id="compressedMapName" value="compressedMapLevel1">
+                    <button onclick="exportCompressedMapCpp()">Сгенерировать сжатый C++ массив</button>
+                </div>
+                <div class="compression-info">
+                    <strong>Алгоритм сжатия RLE:</strong> Каждая пара значений [ID объекта, количество повторений]<br>
+                    <strong>Пример:</strong> 1,1,1,1,1,1,0,0,2 → 1,6,0,2,2,1
+                </div>
+                <div class="compression-stats">
+                    <div class="compression-stat">
+                        <div class="value" id="originalSize">0</div>
+                        <div class="label">Исходный размер</div>
+                    </div>
+                    <div class="compression-stat">
+                        <div class="value" id="compressedSize">0</div>
+                        <div class="label">Сжатый размер</div>
+                    </div>
+                    <div class="compression-stat">
+                        <div class="value" id="compressionPercent">0%</div>
+                        <div class="label">Сжатие</div>
+                    </div>
+                </div>
+                <div class="code-output" id="compressedMapOutput"></div>
+            </div>
+
+            <div id="tab-map-json" class="tab-content">
+                <button onclick="exportMapJSONForDownload()">Сгенерировать JSON карты</button>
+                <div class="code-output" id="mapJSONOutput"></div>
+            </div>
+
+            <div id="status" class="status"></div>
+        </div>
+    </div>
+
+    <script src="r_map.js"></script>
+</body>
+</html>
