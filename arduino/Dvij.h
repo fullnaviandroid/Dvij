@@ -924,17 +924,17 @@ class Dvij{
     void load_object_GO(){
       int16_t rasch_max=(map_x+_DISPLAY_WIDTH)/_MAP_RES+2;
       int16_t rasch_min=map_x/_MAP_RES-2;
-      for(int8_t prs_max = pol_max+1; prs_max <= rasch_max; prs_max++){
+      for(int16_t prs_max = pol_max+1; prs_max <= rasch_max; prs_max++){
         if(prs_max>=0 && prs_max<map_w){
-          for(uint8_t map_rs_y = 0; map_rs_y < map_h; map_rs_y++) {
+          for(int16_t map_rs_y = 0; map_rs_y < map_h; map_rs_y++) {
             new_object_map(prs_max, map_rs_y);
           }
           pol_max=prs_max;
         }
       }
-      for(uint8_t prs_min = pol_min; prs_min > rasch_min; prs_min--){
+      for(int16_t prs_min = pol_min; prs_min > rasch_min; prs_min--){
         if(prs_min>=0 && prs_min<map_w){
-          for(uint8_t map_rs_y = 0; map_rs_y < map_h; map_rs_y++) {
+          for(int16_t map_rs_y = 0; map_rs_y < map_h; map_rs_y++) {
             new_object_map(prs_min, map_rs_y);
           }
           pol_min=prs_min;
@@ -947,17 +947,17 @@ class Dvij{
     void load_object_VE(){
       int16_t rasch_max=(map_y+_DISPLAY_HEIGHT)/_MAP_RES+2;
       int16_t rasch_min=map_y/_MAP_RES-2;
-      for(int8_t prs_max = pol_max+1; prs_max <= rasch_max; prs_max++){
+      for(int16_t prs_max = pol_max+1; prs_max <= rasch_max; prs_max++){
         if(prs_max>=0 && prs_max<map_h){
-          for(uint8_t map_rs_x = 0; map_rs_x < map_w; map_rs_x++) {
+          for(int16_t map_rs_x = 0; map_rs_x < map_w; map_rs_x++) {
             new_object_map(map_rs_x, prs_max);
           }
           pol_max=prs_max;
         }
       }
-      for(int8_t prs_min = pol_min; prs_min > rasch_min; prs_min--){
+      for(int16_t prs_min = pol_min; prs_min > rasch_min; prs_min--){
         if(prs_min>=0 && prs_min<map_h){
-          for(uint8_t map_rs_x = 0; map_rs_x < map_w; map_rs_x++) {
+          for(int16_t map_rs_x = 0; map_rs_x < map_w; map_rs_x++) {
             new_object_map(map_rs_x, prs_min);
           }
           pol_min=prs_min;
